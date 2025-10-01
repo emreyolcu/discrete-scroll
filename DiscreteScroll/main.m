@@ -1,6 +1,4 @@
-#import <Appkit/AppKit.h>
 #include <ApplicationServices/ApplicationServices.h>
-#import <Foundation/Foundation.h>
 
 #define DEFAULT_LINES 3
 #define SIGN(x) (((x) > 0) - ((x) < 0))
