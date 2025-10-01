@@ -1,6 +1,6 @@
 #import <Appkit/AppKit.h>
-
 #include <ApplicationServices/ApplicationServices.h>
+#import <Foundation/Foundation.h>
 
 #define DEFAULT_LINES 3
 #define SIGN(x) (((x) > 0) - ((x) < 0))
@@ -12,12 +12,40 @@ static int LINES;
 
 static CFArrayRef EXCEPTIONS;
 
+static NSString *getAppBeingScrolled (CGEventRef event)
+{
+    CGPoint location = CGEventGetLocation(event);
+    CFArrayRef windows = CGWindowListCopyWindowInfo(
+        kCGWindowListOptionOnScreenOnly | kCGWindowListOptionIncludingWindow,
+        kCGNullWindowID
+    );
+
+    NSDictionary *appInfo = nil;
+    for (NSDictionary *window in (__bridge NSArray *)windows) {
+        CGRect bounds;
+        CGRectMakeWithDictionaryRepresentation((__bridge CFDictionaryRef)window[(id)kCGWindowBounds], &bounds);
+
+        if (CGRectContainsPoint(bounds, location)) {
+            appInfo = window;
+            break;
+        }
+    }
+    CFRelease(windows);
+
+    if (appInfo) {
+        NSString *ownerName = appInfo[(id)kCGWindowOwnerName];
+        return ownerName;
+    } else {
+        return nil;
+    }
+}
+
 static CGEventRef tapCallback(CGEventTapProxy proxy,
                               CGEventType type, CGEventRef event, void *userInfo)
 {
-    NSRunningApplication *focused = [[NSWorkspace sharedWorkspace] frontmostApplication];
+    NSString *app = getAppBeingScrolled(event);
     CFRange range = CFRangeMake(0, CFArrayGetCount(EXCEPTIONS));
-    bool exceptFlag = CFArrayContainsValue(EXCEPTIONS, range, (__bridge const void *)(focused.localizedName));
+    bool exceptFlag = (app && CFArrayContainsValue(EXCEPTIONS, range, (__bridge CFStringRef)app));
 
     if (CGEventGetIntegerValueField(event, kCGScrollWheelEventIsContinuous) == 0 && !exceptFlag) {
         int delta = (int)CGEventGetIntegerValueField(event, kCGScrollWheelEventPointDeltaAxis1);
