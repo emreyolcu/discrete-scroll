@@ -14,7 +14,14 @@ As of November 2024, this application works on macOS versions 10.9–15.0.
 
 ### Installation
 
-You may download the binary [here](https://github.com/emreyolcu/discrete-scroll/releases/download/v1.2.1/DiscreteScroll.zip).
+You may install via Brew (Signed and distributed via [judge2020/homebrew-discretescroll](https://github.com/judge2020/homebrew-discretescroll)):
+
+```
+brew install discretescroll
+```
+
+You may also download the binary [here](https://github.com/judge2020/homebrew-discretescroll/releases/download/v1.2.1/DiscreteScroll-1.2.1.zip).
+
 DiscreteScroll requires access to accessibility features.
 Upon startup, if it does not have access, it will prompt you and wait.
 You do not need to restart the application
